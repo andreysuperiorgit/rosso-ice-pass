@@ -4,7 +4,7 @@
 #touch{display:none}button{border:0;background:#15191ecc;color:white;font:26px system-ui;width:clamp(50px,9vw,88px);height:clamp(48px,12vh,80px);border-radius:8px}button:active{background:#ffcc65;color:#171719}
 @media(pointer:coarse){#touch{display:flex;position:fixed;inset:auto 2vw max(6px,env(safe-area-inset-bottom));gap:10px}#touch button:nth-child(3){margin-left:auto}}
 </style><canvas aria-label="Rosso. Ice Pass. Press the up arrow to accelerate."></canvas>
-<div id="touch" hidden><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button><button class="gear" data-key="KeyQ" aria-label="Shift down">−</button><button class="gear" data-key="KeyE" aria-label="Shift up">+</button><button data-key="Space" aria-label="Handbrake" style="font-size:17px">HB</button><button data-key="ArrowDown">↓</button><button data-key="ArrowUp">↑</button></div><div style="pointer-events:none" id="status">Loading the pass…</div>
+<div id="touch" hidden><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button><button class="gear" data-key="KeyQ" aria-label="Shift down">−</button><button class="gear" data-key="KeyE" aria-label="Shift up">+</button><button data-key="Space" aria-label="Handbrake" >Handbrake</button><button data-key="ArrowDown">↓</button><button data-key="ArrowUp">↑</button></div><div style="pointer-events:none" id="status">Loading the pass…</div>
 <style>
 :root{color-scheme:dark;--warm:#ffcc65;--pale:#f9f8f2}body{color:var(--pale);font:500 1rem/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
 [hidden]{display:none!important}
@@ -19,8 +19,7 @@ h1 em{color:var(--warm);font-size:.64em;letter-spacing:-.035em}
 #panel button:disabled{opacity:.42;cursor:default}
 .break{display:none}@media(min-width:950px) and (min-height:720px){.break{display:block;flex-basis:100%;height:0}#panel #actions .handling{font-size:19px}#panel #foot{font-size:19px}}#panel .handling{font-size:17px;background:#14181ce6;color:#e5e9ef;border:1px solid #494d51;padding:0 12px}#panel .handling:after{content:" ⇄";margin-left:10px;color:var(--warm)}#panel .second{background:none;padding:0 8px}#panel .second:hover{background:none;color:var(--warm)}
 #foot{margin-top:20px;font-size:clamp(.875rem,1.2vw,1.1rem);color:#c1c6cd;white-space:pre-wrap}
-#camBtn,#pauseBtn{display:none;position:fixed;top:8px;right:9px;font-size:17px}
-@media(pointer:coarse){#camBtn,#pauseBtn{display:block}#camBtn{right:calc(18px + clamp(50px,9vw,88px));font-size:14px}}
+
 @media(max-height:520px){#panel{padding:18px 5vw;background:linear-gradient(90deg,rgba(3,5,8,.95),rgba(3,5,8,.3))}h1{font-size:2.4rem;margin-bottom:8px}#sub{margin-bottom:10px;font-size:1rem}#foot{margin-top:8px;font-size:14px}#panel a,#panel button{min-height:44px}}
 @media(max-width:620px) and (orientation:portrait){#panel{padding:22px;align-items:flex-end;background:linear-gradient(0deg,#06070a 31%,rgba(5,6,8,.7) 50%,transparent 72%)}#actions>*{flex:1 0 44%}#panel a,#panel button{padding:0 9px}#copy{width:100%}body:has(#panel:not([hidden])) canvas{transform:translateY(-21vh)}}
 #credit{font-size:12px;color:#c1c6cd;margin-top:16px;max-width:570px}
@@ -29,9 +28,86 @@ body:not(.manual) .gear{display:none}
 @media(pointer:coarse){#touch{gap:1vw}#touch button{width:clamp(39px,10.8vw,82px)} #touch button[data-key=Space]{margin-left:auto}body.manual #touch button[data-key=Space]{margin-left:0}}
 @media(max-height:500px){#panel .handling,#panel button{padding:0 12px;font-size:14px}#credit{margin-top:5px}}
 @media(max-width:620px) and (orientation:portrait){#panel .handling{font-size:14px}#actions .second{flex:1 0 24%}#panel .handling:after{margin-left:4px}}
+/* Shared menu and in-car controls */
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#panel{padding:clamp(20px,min(5.4vw,6.3vh),96px);overflow-y:auto;touch-action:pan-y;align-items:stretch}
+#panel *{touch-action:pan-y}
+#copy{margin-top:auto;margin-bottom:0}
+#sub{margin-bottom:19px;max-width:570px}
+#foot{white-space:normal;line-height:1.55;margin-top:14px;max-width:640px}
+#foot:empty{display:none}
+#views,#driveBar,#review{display:flex;align-items:center;gap:6px}
+#views{margin:0 0 18px}
+#panel #views button{background:#12171dee;font-size:16px;min-height:44px;padding:0 16px;gap:9px;border:1px solid #ffffff42}
+#panel #views button[aria-pressed=true]{color:var(--warm);border-color:var(--warm);background:#201c16ed}
+#panel #views button:hover,#driveBar button:hover,#review button:hover{background:#3a4148}
+#views svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#views span{font-size:14px;margin-left:9px;color:#eaedf0}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px;padding:2px 6px;border-radius:4px;border:1px solid #ffffff55;font:600 13px/1.2 system-ui;background:#ffffff0f;color:#fff;letter-spacing:0}
+#views kbd{margin-right:5px}
+#actions .break{display:block;flex-basis:100%;height:0}
+#panel #actions .handling{font-size:15px;min-height:44px;background:#11161ce8;color:#f1f3f5;border:1px solid #ffffff38;padding:0 14px}
+#panel #actions .handling:hover{border-color:var(--warm)}
+#panel .handling:after{content:none}
+#actions button{gap:10px}
+.prime kbd{background:#3328080e;border-color:#281f0b61;color:inherit}
+#driveBar{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:1.9vw}
+#driveBar button,#review button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#0a0e14df;color:#f4f6fb;border:1px solid #ffffff42;width:auto;height:44px;padding:0 13px;cursor:pointer;font:600 15px system-ui;border-radius:5px}
+#review{position:fixed;bottom:max(13px,env(safe-area-inset-bottom));width:min(94%,900px);padding:8px;background:#0b0e13f0;border-radius:8px;flex-wrap:wrap;justify-content:center}
+#review input{flex:1;min-width:90px;accent-color:var(--warm);cursor:pointer;height:36px}
+#review output{font:600 14px monospace;min-width:53px;text-align:center}
+#review #angle{min-width:117px;color:var(--warm)}
+#review #speed{min-width:59px}
+#review #freeze{min-width:80px}
+#review #leave{background:var(--warm);color:#161511}
+#panel #credit{font-size:13px;margin-top:10px}
+#panel #credit a{display:inline;font-size:inherit;min-height:0;padding:0}
+@media (pointer:coarse){
+ #views span,kbd{display:none}
+ #driveBar{bottom:auto;left:auto;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+ #driveBar button{font-size:14px;padding:0 11px}
+ #touch button{width:clamp(44px,11vw,82px);height:clamp(48px,14dvh,82px)}
+ #touch button[data-key=Space]{width:clamp(74px,15vw,120px);font-size:14px}
+}
+@media (max-height:570px){
+ #panel{padding:14px 4vw}
+ #sub{margin-bottom:10px;max-width:500px}
+ #views{margin-bottom:10px}
+ #actions .break{display:none}
+ #actions{gap:6px;max-width:660px}
+ #panel #actions .handling{font-size:14px}
+ #foot{margin-top:8px;font-size:14px}
+ #copy{max-width:690px}
+}
+@media (max-width:650px){
+ #views span,#actions kbd,#driveBar kbd{display:none}
+ #panel #views button{flex:1 1 43%;padding:0 6px}
+ #panel #actions button,#panel #actions a{flex:1 1 42%;min-height:46px;font-size:15px;padding:0 7px}
+ #panel #actions .handling{font-size:14px}
+ #actions .break{display:none}
+ #panel #actions .prime{flex-basis:100%}
+ #review input{flex-basis:62%}
+ #review button{padding:0 9px;font-size:14px}
+ #review #angle{min-width:100px}
+ #review #freeze{min-width:65px}
+ #review #speed{min-width:49px}
+ #panel{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){#panel button,#panel a{transition:none}}
 </style>
-<section hidden id="panel" aria-label="Game menu"><div id="copy"><h1 id="title"></h1><p id="sub"></p><div id="actions"></div><div id="foot"></div><div id="credit" hidden>Exhaust adapted from <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Lancia_Delta_-_engine_and_exhaust_sound_(YouTube_blG_Rw61e-g).opus">Lancia Delta HF Integrale Exhaust sound</a> by Lancia Thema Semiz (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>). Filtered, pitch tracked and layered with generated and modelled sounds.</div></div></section>
-<button id="camBtn" aria-label="Change camera" hidden>Cam</button><button id="pauseBtn" hidden aria-label="Pause">Ⅱ</button>
+<section hidden id="panel" aria-label="Game menu"><div id="copy"><h1 id="title"></h1><p id="sub"></p><div id="views" role="group" aria-label="Driving camera">
+<button id="inside" type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M3 10h6l3 2 3-2h6M12 14v7"/></svg>Cockpit</button>
+<button id="outside" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 16v-5l2-1 2-5h10l2 5 2 1v5H3ZM5 10h14M5 16v3h2v-3m10 0v3h2v-3M6 13h2m8 0h2"/></svg>Chase</button>
+<span><kbd>C</kbd> Switch camera</span></div><div id="actions"></div><div id="foot"></div><div id="credit" hidden>Exhaust adapted from <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Lancia_Delta_-_engine_and_exhaust_sound_(YouTube_blG_Rw61e-g).opus">Lancia Delta HF Integrale Exhaust sound</a> by Lancia Thema Semiz (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>). Filtered, pitch tracked and layered with generated and modelled sounds.</div></div></section>
+<div id="driveBar" hidden>
+<button id="camBtn" hidden><kbd>C</kbd><span id="toView">Chase view</span></button>
+<button id="pauseBtn" hidden aria-label="Pause"><kbd>Esc</kbd> Pause</button>
+</div>
+<div id="review" hidden>
+<button id="freeze">Pause</button><output id="timecode"></output><input id="seek" aria-label="Replay position" type="range" min="0" step="0.01" value="0">
+<button id="speed">1×</button><button id="angle">Trackside</button><button id="leave">Exit replay</button>
+</div>
 <script>function fail(){document.getElementById('status').textContent='This game needs WebGL 2. Enable hardware acceleration and reopen it in Chrome or Safari.'}window.onerror=fail;window.onunhandledrejection=fail</script>
 <!-- Three.js
 /*license*/

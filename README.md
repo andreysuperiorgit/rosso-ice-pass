@@ -6,7 +6,7 @@ Drive a snowy mountain pass from the cockpit or switch to the chase camera with 
 
 ## Play
 
-Use a browser with WebGL 2. You can also download the project and open `index.html` locally. On your first visit, open [@andreysuperior on X](https://x.com/andreysuperior), follow the account, then return to the game and select **I’m following**. The game saves your confirmation in this browser.
+Use a browser with WebGL 2. You can also download the project and open `index.html` locally. On your first visit, open [@andreysuperior on X](https://x.com/andreysuperior), follow the account, then return to the game and select **Confirm follow**. The game saves your confirmation in this browser.
 
 For your first drift, get up to about 60 km/h, steer into the bend and tap **Space**. Release the handbrake as the rear swings out. Steer into the slide and use short bursts of throttle to hold it.
 
@@ -18,11 +18,18 @@ For your first drift, get up to about 60 km/h, steer into the bend and tap **Spa
 | Space | Handbrake |
 | G | Switch between automatic and manual gears |
 | Q / E | Shift down or up |
-| C | Switch cameras |
+| C | Switch between the cockpit and chase camera |
+| V | Watch the last 60 seconds of your run |
 | M | Mute or unmute |
 | Esc | Pause or resume |
 | Backspace | Restart the run |
 | R | Return to the menu |
+
+## Watch a run
+
+Press **V** once you have driven for a second, or choose **Watch replay** in the pause menu. Switch between Trackside, Chase and Cockpit with **C**. Use **Space** to pause, the arrow keys to skip two seconds, or drag the timeline. Click the speed button for half or quarter speed.
+
+Press **Esc** to leave the replay, then **Resume** to keep driving. The replay stays in memory until you start a new run or leave the page.
 
 ## Build
 

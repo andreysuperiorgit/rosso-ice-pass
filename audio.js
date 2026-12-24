@@ -6,7 +6,7 @@ class TwinCharge {
   this.rpm=1060;this.pedal=0;this.level=0;this.boost=0;this.shaft=0;this.case=0;this.crank=0;this.order=0;this.charge=0;this.plenum=0;this.duct=0;this.mode=0;this.revFlow=0;this.tremor=0;this.past=1060;this.pulsation=0;this.waste=0;
   this.wind=0;this.pulse=0;this.impulse=1;this.clunk=0;this.contact=0;
   this.a=0;this.b=0;this.c=0;this.d=0;this.tire=0;this.dirt=0;this.rough=0;
-  this.outside=0;this.onset=2;this.returnGain=0;this.click=0;this.cut=10;this.airRate=1;
+  this.attenuation=1;this.pan=0;this.outside=0;this.onset=2;this.returnGain=0;this.click=0;this.cut=10;this.airRate=1;
   this.phase=new Float64Array(bank.length);
   this.history=new Float32Array(4096);this.ptr=0;this.snap=0;
   this.whirr=0;this.res=0;this.spark=1;this.valve=0;
@@ -127,19 +127,27 @@ class TwinCharge {
    let whir=(.025+.021*k+.052*back)*speed*Math.sin(this.mode*w+1.35*this.tremor);
    let transmission=whir+.36*intake*(.15+.23*k)*speed;
    let dry=throat+transmission*(1-.82*this.outside)+this.outside*(.4*block-.13*throat)+.84*spit+knock+gear+vent+whistle*(1-.36*this.outside)+road+scrub+gravel;
+   this.attenuation+=((s.attenuation??1)-this.attenuation)*dt*22;
+   this.pan+=((s.pan||0)-this.pan)*dt*15;
    let pan=(scrub+road+gravel)*s.slip*.46;
    let room=(1-.74*this.outside);
    let l=dry+pan+room*(.189*hist[(j-417)&4095]+.098*hist[(j-1133)&4095])+.097*whistle;
    let r=dry-pan+room*(.154*hist[(j-554)&4095]+.123*hist[(j-1321)&4095])+.16*vent;
-   L[i]=this.level*.402*Math.tanh(l*.958);
-   R[i]=this.level*.402*Math.tanh(r*.958)
+   L[i]=this.level*.402*this.attenuation*(1-this.pan)*Math.tanh(l*.958);
+   R[i]=this.level*.402*this.attenuation*(1+this.pan)*Math.tanh(r*.958)
   }
  }
 }
 function telemetry(u,gas,on){return {exterior:typeof chase!=="undefined"&&chase,rpm:u.rpm,boost:u.boost,v:u.v,slip:u.slip,change:u.shift,down:u.down,gear:u.gear,open:!!gas,gas:u.fuel,edge:u.edgeSnow,ice:u.surface,hit:u.blow,on:+on}}
 let sound,output,muted=false,backup;
 function updateSound(){
- let s=telemetry(r,gas(),mode==='run'&&!muted);
+ let s=telemetry(r,review?r.pedal>.3:gas(),(mode==='run'||(mode==='replay'&&!review.paused))&&!muted);
+ if(review?.view===0){
+   const dx=camera.position.x-r.x,dz=camera.position.z-r.z,d=max(1,hypot(dx,dz));
+   const radial=r.v*(dx*sin(r.heading)-dz*cos(r.heading))/d;
+   s.rpm*=clip(343/(343-radial),.90,1.12);
+   s.attenuation=min(1,11/(d+2.5));s.pan=.18*radial/max(12,abs(r.v))
+ }
  if(output?.port)output.port.postMessage(s);if(backup)backup.set(s)
 }
 async function soundOn(){

@@ -186,5 +186,13 @@ function cabin(){
  beam.addColorStop(0,'rgba(6,15,26,'+clip(.145-light*.096,0,.32)+')');
  beam.addColorStop(.64,'rgba(19,31,44,.022)');beam.addColorStop(1,'rgba(3,10,20,'+clip(.122+light*.075,0,.28)+')');
  c.fillStyle=beam;c.beginPath();c.moveTo(52,753);c.lineTo(420,583);c.lineTo(570,525);c.lineTo(780,495);c.lineTo(1100,471);c.lineTo(1570,488);c.lineTo(1672,941);c.lineTo(0,941);c.fill();
+ // Soft, moving forest light across the rim, gloves and dash.
+ const wash=c.createLinearGradient(360,705,1150,480),f=.5+.5*sin(r.x*.31+r.z*.23);
+ const sun=clip((light+.18)*.084,0,.145);
+ wash.addColorStop(0,'rgba(148,185,225,0)');
+ wash.addColorStop(.31+f*.23,'rgba(255,230,191,'+sun+')');
+ wash.addColorStop(1,'rgba(215,230,255,0)');
+ c.save();c.globalCompositeOperation='screen';c.fillStyle=wash;
+ c.beginPath();c.moveTo(112,755);c.lineTo(521,537);c.lineTo(970,480);c.lineTo(1350,469);c.lineTo(1610,592);c.lineTo(1672,940);c.lineTo(62,940);c.fill();c.restore();
  c.restore()
 }

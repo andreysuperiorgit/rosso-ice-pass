@@ -51,7 +51,7 @@ function finish(tint,spec=.2,alpha=1){
  gl_FragColor=vec4(col,opacity);
  }`})
 }
-const white=finish(0xfaf8ed,.47),black=finish(0x171820,.16),coal=finish(0x303237,.12),tire=finish(0x212329,.02),rubber=finish(0x42454a,.035),glass=finish(0x182335,1.05),cover=finish(0x16202a,.64,.76),steel=finish(0x95969a,.52),silver=finish(0xddd8c9,.35),red=finish(0xb71917,.15),navy=finish(0x121e41,.27),blue=finish(0x2597ce),maroon=finish(0x780c13,.3),amber=finish(0xc75812,.28),hot=flat(0xff6040);
+const white=finish(0xfaf8ed,.47),black=finish(0x171820,.16),coal=finish(0x303237,.12),tire=finish(0x212329,.02),rubber=finish(0x42454a,.035),glass=finish(0x111929,.76),cover=finish(0x16202a,.64,.76),steel=finish(0x95969a,.52),silver=finish(0xddd8c9,.35),red=finish(0xb71917,.15),navy=finish(0x121e41,.27),blue=finish(0x2597ce),maroon=finish(0x780c13,.3),amber=finish(0xc75812,.28),hot=flat(0xff6040);
 const b=(m,...v)=>box(car,m,...v),tube=(m,a,b,r)=>rod(car,m,a,b,r);
 function stamp(p,x,y,z,w,h,ang,yaw,fn){
  let map=canvas(840,Math.round(840*h/w),a=>{a.scale(840/w,840/w);fn(a,w,h)});
@@ -70,6 +70,42 @@ let stations=[[-2,.771,.684],[-1.95,.824,.733],[-1.4,.849,.796],[-.807,.832,.836
 function loft(z,w,h){return [[-w,.48],[-w,h-.067],[-w+.01,h-.019],[-w+.035,h],[0,h+.016],[w-.035,h],[w-.01,h-.019],[w,h-.067],[w,.48]].map(([x,y])=>[x,y,z])}
 grid(stations.map(v=>loft(...v)),white,car);
 b(black,0,.537,-1.988,1.567,.278,.087);b(white,0,.318,-1.956,1.64,.204,.17);
+// Fluted glass, recessed radiators, hood pins and front splitter.
+const lensMap=canvas(128,128,g=>{
+ const halo=g.createRadialGradient(64,65,4,64,64,64);
+ halo.addColorStop(0,'#ffffff');halo.addColorStop(.38,'#fff9e4');halo.addColorStop(.81,'#efe0b3');halo.addColorStop(.97,'#756c5b');halo.addColorStop(1,'#212023');
+ g.fillStyle=halo;g.fillRect(0,0,128,128);
+ for(let j=0;j<20;j++){g.fillStyle='rgba(92,75,44,.17)';g.fillRect(6*j,0,2,128);g.fillStyle='#fffded99';g.fillRect(6*j+3,0,1,128)}
+ g.fillStyle='#fffeefb5';g.fillRect(6,65,118,3)
+});
+lensMap.colorSpace=T.NoColorSpace;
+const lamp=new T.MeshBasicMaterial({map:lensMap,side:T.DoubleSide});
+b(black,0,.198,-1.981,1.72,.05,.22);
+b(navy,0,.234,-2.047,1.642,.044,.032);
+b(black,0,.322,-2.045,.93,.133,.029);
+b(black,0,.55,-2.048,.616,.22,.057);
+for(let j=0;j<8;j++){
+ b(steel,0,.455+.026*j,-2.083,.602,.006,.007);
+ b(coal,0,.266+.015*j,-2.068,.894,.004,.006);
+}
+for(let j=-5;j<=5;j++)b(coal,j*.081,.323,-2.07,.008,.125,.01);
+b(navy,0,.547,-2.09,.139,.152,.012);
+stamp(car,0,.55,-2.099,.125,.114,0,PI,txt('R','#ede6d4','#192538'));
+for(const i of [-1,1]){
+ b(black,i*.653,.328,-2.051,.262,.111,.029);
+ b(amber,i*.7,.348,-2.069,.14,.036,.01);
+ b(white,i*.773,.338,-1.88,.119,.182,.264);
+ for(let j=0;j<3;j++){
+   b([red,blue,navy][j],i*(.526+j*.06),.256,-2.071,.053,.038,.006,0,0,-.28);
+   b([red,blue,navy][j],i*(.46+j*.054),.707,-1.977,.049,.015,.05,-.65)
+ }
+ for(let j=0;j<6;j++)b(black,i*.315,.778+j*.010,-1.516+j*.082,.328,.017,.041,-.13);
+ cyl(car,steel,i*.666,.748,-1.8,.032,.016);
+ tube(black,[i*.13,.865,-.866],[i*.594,.912,-.809],.01);
+ tube(coal,[i*.67,.859,-.857],[i*.635,1.288,-.421],.014)
+}
+b(red,-.503,.263,-2.096,.037,.119,.039,.21);
+stamp(car,0,1.265,-.438,1.265,.107,.817,PI,txt('R O S S O    C O R S E','#fdf7e9','#13253d'));
 b(coal,0,.42,1.652,1.5,.27,.15);b(white,0,.72,1.906,1.762,.384,.063);b(black,0,.722,1.941,1.54,.236,.018);
 for(let j=0;j<28;j++)b(coal,-.735+j*.054,.714,1.953,.005,.215,.008);
 for(let j=0;j<8;j++)b(coal,0,.628+j*.026,1.957,1.42,.004,.004);
@@ -126,7 +162,7 @@ for(const i of [-1,1]){
  grid(row(t=>[hatch(i,t,.004),hatch(i*1.029,t,.007),hatch(i*1.048,t,.02),hatch(i*1.118,t,.018),hatch(i*1.141,t,-.018),[i*(.841+t*.04),.905,.765+1.092*t]]),white,car);
  b(black,i*.693,1.446,.789,.032,.18,.23,.09);
  b(coal,i*.797,.575,-1.98,.039,.19,.02);
- for(let x of [.43,.677]){cyl(car,steel,i*x,.594,-2.047,.113,.044,PI/2);cyl(car,flat(0xfff1bc),i*x,.594,-2.078,.093,.032,PI/2)}
+ for(let x of [.43,.677]){cyl(car,steel,i*x,.594,-2.047,.113,.044,PI/2);cyl(car,black,i*x,.594,-2.072,.106,.029,PI/2);mesh(new T.CircleGeometry(.094,32),lamp,car,i*x,.594,-2.09)}
  // Bonded side glass, window seals, mirrors and the thick side intakes.
  function windowPt(y,z,dx=0){return [i*(.806-.256*(y-.88)+dx),y,z]}
  const rect=[[-.805,.88],[-.317,1.332],[.685,1.331],[.708,.916]];
@@ -182,6 +218,30 @@ for(const i of [-1,1]){
 }
 stamp(car,0,1.024,1.699,.446,.14,-1.23,0,txt('ICE PASS','#ffc136','#111929'));
 car.traverse(o=>{if(o.isMesh){let m=o.material;if(m.isMeshStandardMaterial&&!m.userData.lifted){m.userData.lifted=true;m.emissive.copy(m.color).multiplyScalar(.14).addScalar(.035)}}});
+// Batch stationary body panels and each wheel independently. Moving hubs stay separate.
+function batch(parent){
+ const sets=new Map();
+ for(const child of parent.children){
+   if(!child.isMesh||child.material.transparent)continue;
+   if(!sets.has(child.material))sets.set(child.material,[]);
+   sets.get(child.material).push(child)
+ }
+ for(const [m,set] of sets){
+  if(set.length<2)continue;
+  const pos=[],norm=[],uv=[],faces=[];
+  for(const obj of set){
+   obj.updateMatrix();
+   const g=obj.geometry.clone().applyMatrix4(obj.matrix),base=pos.length/3;
+   pos.push(...g.attributes.position.array);norm.push(...g.attributes.normal.array);uv.push(...g.attributes.uv.array);
+   for(const idx of g.index.array)faces.push(idx+base);
+   parent.remove(obj);g.dispose()
+  }
+  const geo=new T.BufferGeometry();
+  for(const [name,data,size] of [['position',pos,3],['normal',norm,3],['uv',uv,2]])geo.setAttribute(name,new T.Float32BufferAttribute(data,size));
+  geo.setIndex(faces);mesh(geo,m,parent)
+ }
+}
+batch(car);for(const {roller} of wheels)batch(roller);
 const ao=canvas(256,256,g=>{
  for(let i=0;i<36;i++){g.fillStyle='rgba(0,0,0,.065)';g.beginPath();g.roundRect(2+i*1.35,2+i*.89,252-i*2.7,252-i*1.78,46);g.fill()}
 });
@@ -193,6 +253,15 @@ for(let i=0;i<64;i++){
  let m=new T.Sprite(new T.SpriteMaterial({map:puff,depthWrite:false,transparent:true,color:0xe6edf7}));cloud.add(m);snow.push(m)
 }
 let points=[],last=-1;
+const halos=[];
+for(const i of [-1,1]){
+ for(const front of [true,false]){
+ const sprite=new T.Sprite(new T.SpriteMaterial({map:puff,depthWrite:false,transparent:true,blending:T.AdditiveBlending,color:front?0xffe6be:0xff391a}));
+ car.add(sprite);sprite.position.set(i*(front?.55:.805),front?.594:.628,front?-2.13:2.035);sprite.scale.set(front?.92:.52,front?.52:.32,1);
+ halos.push({sprite,front})
+ }
+}
+
 return function update(r){
  car.visible=cloud.visible=shade.visible=chase;
  if(!chase)return;
@@ -200,7 +269,9 @@ return function update(r){
  car.position.set(r.x,height+.02,r.z);origin.value.copy(car.position);
  car.rotation.set(g*cos(rot)-.0022*r.ax,-r.body,-.004*r.ay-g*sin(rot));
  shade.position.set(r.x,height+.027,r.z);shade.rotation.set(-PI/2+g*cos(rot),-r.body,-g*sin(rot));
- hot.color.set(r.stop>.2||r.brakeHand>.15?0xfff8ca:0xe3371a);
+ const braking=r.stop>.2||r.brakeHand>.15;
+ hot.color.set(braking?0xffb697:0xe3371a);
+ for(const {sprite,front} of halos)sprite.material.opacity=front?.35:braking?.88:.125;
  for(const {hub,roller,z} of wheels){
   hub.rotation.y=z<0?-r.rack:0;
   roller.rotation.x=-r.distance/.35
@@ -216,9 +287,9 @@ return function update(r){
  }
  snow.forEach((m,i)=>{
  let o=points[i];m.visible=!!o;if(!o)return;
- let t=r.clock-o.t,d=t*(o.side*(1.9+o.k)+o.k);
+ let t=r.clock-o.t,d=t*(o.side*(1.9+o.k)+o.k-2.8*r.slip);
  m.position.set(o.x+d*cos(o.dir),o.y+t*(1.7+.82*o.k),o.z+d*sin(o.dir));
- m.material.opacity=min(.37,.85*o.v)*max(0,1-t*2.1)**1.5;
+ m.material.opacity=min(.39,.91*o.v)*max(0,1-t*1.86)**1.65;
  m.scale.setScalar(.39+t*(5.2+o.k))
  })
 }

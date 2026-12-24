@@ -3,7 +3,7 @@ from base64 import b64encode
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SCRIPTS = ("drive", "demo", "world", "car", "cockpit", "bank", "audio", "run")
+SCRIPTS = ("drive", "demo", "world", "car", "cockpit", "bank", "audio", "replay", "run")
 TEXTURES = ("dash.jpg", "driver.jpg", "ice.jpg", "forest.jpg", "trees.png")
 
 

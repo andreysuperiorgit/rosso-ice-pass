@@ -32,6 +32,7 @@ function material(map,fragment,vert=''){
  col+=vec3(.066,.046,.023)*smoothstep(.68,1.87,lit);
  gl_FragColor=vec4(mix(col,vec3(.887,.927,.968),clamp(fog,0.,1.)),1.);}`})
 }
+const projection={value:new T.Vector4()},brakeGlow={value:0};
 const ground=strip(material(ice,`
  float d=v.x;float s=v.y;
  vec3 grain=texture2D(pic,vec2(d*.19,s*.085)).rgb;
@@ -47,9 +48,19 @@ const ground=strip(material(ice,`
  float shine=pow(max(0.,dot(normalize(wp.xz-cameraPosition.xz),normalize(vec2(-.76,-.77)))),18.);
  vec3 base=vec3(.273,.298,.352)+q*.57+ruts*.70+.26*packed+.115*ridge;
  base+=shine*vec3(.22,.208,.184)*(.66+ridge*2.9+1.2*q)+.028*sin(s*.34);
- float sheet=clamp(1.4*sin(s*.031985-.44)+.65*cos(s*.103063+.37*d*5.)-.48,0.,1.);
+ float lateral=d*(6.45+1.10*pow(abs(sin(s*18.849556/${N}.)),6.));
+ float sheet=clamp(1.4*sin(s*56.548668/${N}.-.44)+.65*cos(s*182.212374/${N}.+.37*lateral)-.48,0.,1.);
  base+=vec3(.083,.108,.13)*sheet*(.78+1.5*ridge+.5*q);
  base+=vec3(.08,.084,.093)*smoothstep(.43,.88,abs(d)+ridge*.3);
+ // Break up the ice reflection in the wheel paths. Both lamps follow the body in a slide.
+ vec2 delta=wp.xz-rig.xy;
+ float alongBeam=dot(delta,rig.zw),sideways=dot(delta,vec2(-rig.w,rig.z));
+ float range=1.-smoothstep(4.,24.,alongBeam);
+ float dLight=abs(abs(sideways)-.62);
+ float cone=1.-smoothstep(.17,.55+max(0.,alongBeam)*.195,dLight);
+ base+=vec3(.148,.124,.082)*range*cone*smoothstep(1.8,5.,alongBeam)*(.69+ridge+sheet*.36);
+ base+=vec3(.28,.023,.009)*brakeGlow*(1.-smoothstep(.01,.44,abs(abs(sideways)-.8)))*(1.-smoothstep(.05,2.1,abs(alongBeam+2.35)))*(.53+sheet*.56+ridge);
+ base+=vec3(.022,.032,.045)*sheet*pow(1.-clamp(abs(cameraPosition.y-wp.y)/max(1.,distanceZ),0.,1.),5.);
  vec3 white=vec3(.841,.884,.94)+(grain.g-.67)*.24+ridge*.33;
  float ao=texture2D(pic,wp.xz*.147).r-.65;
  float steep=smoothstep(1.25,2.25,d);
@@ -73,7 +84,9 @@ for(let side of [-1,1])for(let i=0;i<=N;i++){
  if(i&&j)ground.quad(idx-n-1,idx-n,idx,idx-1)
  })
 }
-ground.place();
+const roadMat=ground.place().material;
+roadMat.uniforms.rig=projection;roadMat.uniforms.brakeGlow=brakeGlow;
+roadMat.fragmentShader='uniform vec4 rig; uniform float brakeGlow;\n'+roadMat.fragmentShader;
 const backdrop=strip(material(woods,`
  vec3 raw=texture2D(pic,v).rgb;
  float top=smoothstep(.25,1.,v.y);
@@ -180,10 +193,10 @@ const trailPos=new Float32Array(2*6*3*550);
 let head=0,prev;
 const trailGeo=new T.BufferGeometry(),trailBuf=new T.BufferAttribute(trailPos,3).setUsage(T.DynamicDrawUsage);
 trailGeo.setAttribute('position',trailBuf);
-const trails=new T.Mesh(trailGeo,new T.MeshBasicMaterial({color:0x414958,side:T.DoubleSide,transparent:true,opacity:.162,depthWrite:false}));
+const trails=new T.Mesh(trailGeo,new T.MeshBasicMaterial({color:0x414958,side:T.DoubleSide,transparent:true,opacity:.275,depthWrite:false}));
 trails.frustumCulled=false;world.add(trails);
 function printTracks(){
- if(!r.drift){prev=null;return}
+ if(!r.drift&&r.pull<.32){prev=null;return}
  if(prev&&r.distance-prev.d<.38)return;
  let a=r.heading+r.slip,X=r.x-1.27*sin(a),Z=r.z+1.27*cos(a),now=[];
  for(let f of [-.965,-.81,.81,.965])now.push([X+cos(a)*f,elevation(along(r)-1.27*cos(a-at(r.i).a)-f*sin(a-at(r.i).a))+.029,Z+sin(a)*f]);
@@ -193,6 +206,32 @@ function printTracks(){
  prev={p:now,d:r.distance}
 }
 
+// World-space flakes wrap around the active camera. Wind and gravity continue in replays.
+const snowfall=(()=>{
+ const geo=new T.BufferGeometry(),pts=[];
+ for(let j=0;j<3200;j++)pts.push(random()*44,random()*24,random()*44);
+ geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{moment:{value:0},screenH:{value:720}},
+ vertexShader:`
+ uniform float moment,screenH;varying float opacity;
+ void main(){
+   float k=fract(position.x*.731+position.z*.329);
+   vec3 drift=vec3(.86*moment+.51*sin(position.y+.81*moment),-moment*(1.15+k*.89),.24*moment+.26*cos(position.x+moment));
+   vec3 span=vec3(44.,24.,44.);
+   vec3 delta=mod(position+drift-cameraPosition+span*.5,span)-span*.5;
+   vec4 pt=viewMatrix*vec4(delta+cameraPosition,1.);
+   float d=max(.1,-pt.z);
+   opacity=(.36+.44*k)*(1.-smoothstep(10.,21.,length(delta)))*smoothstep(.85,2.,d);
+   gl_PointSize=clamp(screenH*(.007+.012*k)/d,1.3,6.5);
+   gl_Position=projectionMatrix*pt;
+ }`,
+ fragmentShader:`varying float opacity;void main(){
+    vec2 p=gl_PointCoord-vec2(.5);
+    gl_FragColor=vec4(.946,.97,1.,opacity*(1.-smoothstep(.08,.51,length(p))));
+ }`});
+ const particles=new T.Points(geo,mat);particles.frustumCulled=false;world.add(particles);
+ return mat.uniforms
+})();
 const buffer=new T.WebGLRenderTarget(1,1,{depthBuffer:true,samples:4});
 const glassFX=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,0,1);
 const optical=new T.ShaderMaterial({uniforms:{image:{value:buffer.texture},velocity:{value:0},focus:{value:.5}},
@@ -218,6 +257,8 @@ function resolution(f){
  tw=Math.round(1672*f);th=Math.round((chase?941:814)*f);mw=400;mh=108;renderer.setSize(tw,th+mh,false);buffer.samples=f>=.94?4:0;buffer.setSize(tw,th)
 }
 function renderView(ctx){
+ projection.value.set(r.x,r.z,sin(r.body),-cos(r.body));
+ brakeGlow.value=chase?(r.stop>.2||r.brakeHand>.15?1:.11):0;
  vehicle(r);
  const a=r.heading+r.slip, vib=r.shake*7+abs(r.v)*.045,tm=r.clock,ybob=vib*(.55*sin(tm*57)+.45*sin(tm*79));
  renderer.setScissorTest(true);
@@ -230,7 +271,13 @@ function renderView(ctx){
  camera.rotation.order='YXZ';
  camera.rotation.set((rear?-1:1)*grade(along(r))*.89,rear?PI-a:-r.heading-r.slip+.535*r.look,rear?0:-r.roll*.072+ybob*.00089);
  camera.updateProjectionMatrix();camera.projectionMatrix.elements[9]=rear?.04:-.108+r.braking*.028+ybob*.002;
- if(chase){
+ if(review?.view===0){roadside(camera)}
+ else if(mode==='ready'&&chase){
+   camera.position.set(r.x-4.08,elevation(0)+1.62,r.z+4.49);
+   camera.lookAt(r.x,elevation(0)+1.09,r.z);
+   camera.fov=49;camera.updateProjectionMatrix();
+   camera.projectionMatrix.elements[8]=innerWidth>700?-.418:0
+ }else if(chase){
    let dir=(r.camHeading??r.heading)+.075*r.look;
    let distance=6.49+abs(r.v)*.032;
    let g=grade(along(r))*cos(dir-at(r.i).a);
@@ -238,13 +285,14 @@ function renderView(ctx){
    camera.rotation.set(g-.14,-dir,-r.roll*.014);
    camera.fov=52+abs(r.v)*.11;camera.updateProjectionMatrix()
  }
+ snowfall.moment.value=r.clock;snowfall.screenH.value=h;
  renderer.render(world,camera)
  }
  renderer.setRenderTarget(buffer);renderer.setScissorTest(false);
  renderer.setViewport(0,0,tw,th);renderer.setScissor(0,0,tw,th);
  pass(false);renderer.setRenderTarget(null);
  renderer.setScissorTest(true);renderer.setScissor(0,mh,tw,th);renderer.setViewport(0,mh,tw,th);
- optical.uniforms.velocity.value=min(.029,abs(r.v)*.00111);
+ optical.uniforms.velocity.value=review?.view===0?0:min(.029,abs(r.v)*.00111);
  optical.uniforms.focus.value=.5-.16*r.slip;
  renderer.render(glassFX,lens);if(!chase)pass(true);
  ctx.drawImage(canvas3,0,0,tw,th,0,0,1672,chase?941:814);
