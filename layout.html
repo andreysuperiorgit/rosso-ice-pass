@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no"><title>Rosso · Ice Pass</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#06070a;color:#eee;font:18px system-ui;height:100dvh;display:grid;place-items:center;overflow:hidden}canvas{width:min(100vw,177.78dvh);height:min(56.25vw,100dvh);display:block}#status{position:fixed;inset:auto;text-align:center;padding:1em}
+#touch{display:none}button{border:0;background:#15191ecc;color:white;font:26px system-ui;width:clamp(50px,9vw,88px);height:clamp(48px,12vh,80px);border-radius:8px}button:active{background:#ffcc65;color:#171719}
+@media(pointer:coarse){#touch{display:flex;position:fixed;inset:auto 2vw max(6px,env(safe-area-inset-bottom));gap:10px}#touch button:nth-child(3){margin-left:auto}}
+</style><canvas aria-label="Rosso. Ice Pass. Press the up arrow to accelerate."></canvas>
+<div id="touch" hidden><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button><button class="gear" data-key="KeyQ" aria-label="Shift down">−</button><button class="gear" data-key="KeyE" aria-label="Shift up">+</button><button data-key="Space" aria-label="Handbrake" style="font-size:17px">HB</button><button data-key="ArrowDown">↓</button><button data-key="ArrowUp">↑</button></div><div style="pointer-events:none" id="status">Loading the pass…</div>
+<style>
+:root{color-scheme:dark;--warm:#ffcc65;--pale:#f9f8f2}body{color:var(--pale);font:500 1rem/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+[hidden]{display:none!important}
+#panel{position:fixed;inset:0;display:flex;align-items:flex-end;padding:clamp(24px,6.1vw,120px);background:linear-gradient(to top,rgba(4,6,9,.97),rgba(4,6,9,.79) 24%,transparent 65%),linear-gradient(90deg,rgba(7,8,11,.59),transparent 72%)}
+#copy{width:min(800px,100%)}h1{font:italic 900 clamp(2.5rem,5.5vw,6.6rem)/.97 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.055em;margin:0 0 15px}
+h1 em{color:var(--warm);font-size:.64em;letter-spacing:-.035em}
+#sub{font-size:clamp(1rem,1.52vw,1.36rem);max-width:590px;line-height:1.38;color:#e3e7ec;margin:0 0 24px;text-wrap:pretty}
+#actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+#panel a,#panel button{background:#24272b;color:var(--pale);text-decoration:none;font:650 clamp(1rem,1.28vw,1.18rem) "Helvetica Neue",Arial,sans-serif;letter-spacing:-.012em;border:none;border-radius:4px;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;min-height:50px;width:auto;height:auto;cursor:pointer;transition:background-color .12s}
+#panel .prime{background:var(--warm);color:#181411}
+#panel a:hover,#panel button:hover{background:#41444a}#panel .prime:hover{background:#ffdf97}
+#panel button:disabled{opacity:.42;cursor:default}
+.break{display:none}@media(min-width:950px) and (min-height:720px){.break{display:block;flex-basis:100%;height:0}#panel #actions .handling{font-size:19px}#panel #foot{font-size:19px}}#panel .handling{font-size:17px;background:#14181ce6;color:#e5e9ef;border:1px solid #494d51;padding:0 12px}#panel .handling:after{content:" ⇄";margin-left:10px;color:var(--warm)}#panel .second{background:none;padding:0 8px}#panel .second:hover{background:none;color:var(--warm)}
+#foot{margin-top:20px;font-size:clamp(.875rem,1.2vw,1.1rem);color:#c1c6cd;white-space:pre-wrap}
+#camBtn,#pauseBtn{display:none;position:fixed;top:8px;right:9px;font-size:17px}
+@media(pointer:coarse){#camBtn,#pauseBtn{display:block}#camBtn{right:calc(18px + clamp(50px,9vw,88px));font-size:14px}}
+@media(max-height:520px){#panel{padding:18px 5vw;background:linear-gradient(90deg,rgba(3,5,8,.95),rgba(3,5,8,.3))}h1{font-size:2.4rem;margin-bottom:8px}#sub{margin-bottom:10px;font-size:1rem}#foot{margin-top:8px;font-size:14px}#panel a,#panel button{min-height:44px}}
+@media(max-width:620px) and (orientation:portrait){#panel{padding:22px;align-items:flex-end;background:linear-gradient(0deg,#06070a 31%,rgba(5,6,8,.7) 50%,transparent 72%)}#actions>*{flex:1 0 44%}#panel a,#panel button{padding:0 9px}#copy{width:100%}body:has(#panel:not([hidden])) canvas{transform:translateY(-21vh)}}
+#credit{font-size:12px;color:#c1c6cd;margin-top:16px;max-width:570px}
+#panel #credit a{display:inline;padding:0;min-height:0;font:inherit;color:#f8dfac;background:none;text-decoration:underline}
+body:not(.manual) .gear{display:none}
+@media(pointer:coarse){#touch{gap:1vw}#touch button{width:clamp(39px,10.8vw,82px)} #touch button[data-key=Space]{margin-left:auto}body.manual #touch button[data-key=Space]{margin-left:0}}
+@media(max-height:500px){#panel .handling,#panel button{padding:0 12px;font-size:14px}#credit{margin-top:5px}}
+@media(max-width:620px) and (orientation:portrait){#panel .handling{font-size:14px}#actions .second{flex:1 0 24%}#panel .handling:after{margin-left:4px}}
+</style>
+<section hidden id="panel" aria-label="Game menu"><div id="copy"><h1 id="title"></h1><p id="sub"></p><div id="actions"></div><div id="foot"></div><div id="credit" hidden>Exhaust adapted from <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Lancia_Delta_-_engine_and_exhaust_sound_(YouTube_blG_Rw61e-g).opus">Lancia Delta HF Integrale Exhaust sound</a> by Lancia Thema Semiz (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>). Filtered, pitch tracked and layered with generated and modelled sounds.</div></div></section>
+<button id="camBtn" aria-label="Change camera" hidden>Cam</button><button id="pauseBtn" hidden aria-label="Pause">Ⅱ</button>
+<script>function fail(){document.getElementById('status').textContent='This game needs WebGL 2. Enable hardware acceleration and reopen it in Chrome or Safari.'}window.onerror=fail;window.onunhandledrejection=fail</script>
+<!-- Three.js
+/*license*/
+-->
+<script type="module">/*code*/</script></html>

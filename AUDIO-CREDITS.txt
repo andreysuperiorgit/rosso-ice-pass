@@ -1,0 +1,8 @@
+Rosso · Ice Pass   /   Twincharge
+Exhaust recording by Lancia Thema Semiz, “Lancia Delta HF Integrale Exhaust sound”.
+https://commons.wikimedia.org/wiki/File:Lancia_Delta_-_engine_and_exhaust_sound_(YouTube_blG_Rw61e-g).opus
+https://www.youtube.com/watch?v=blG_Rw61e-g
+Creative Commons Attribution 3.0
+https://creativecommons.org/licenses/by/3.0/
+The samples were pitch tracked, filtered, resampled, equalised and looped. The game combines them with generated engine, compressor and air recordings, modelled drivetrain and road noise.
+This mix is inspired by the Delta S4. The source recording is a Delta HF Integrale.
