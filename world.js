@@ -1,5 +1,5 @@
 const world=new T.Scene(),camera=new T.PerspectiveCamera(57,2,.08,236);
-const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
+const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',alpha:false});
 renderer.setClearColor(0xe4ecf7);renderer.autoClear=false;
 const canvas3=renderer.domElement;
 function tex(img,wrap=true){
@@ -84,7 +84,7 @@ for(let side of [-1,1])for(let i=0;i<=N;i++){
  if(i&&j)ground.quad(idx-n-1,idx-n,idx,idx-1)
  })
 }
-const roadMat=ground.place().material;
+const roadSurface=ground.place(),roadMat=roadSurface.material;
 roadMat.uniforms.rig=projection;roadMat.uniforms.brakeGlow=brakeGlow;
 roadMat.fragmentShader='uniform vec4 rig; uniform float brakeGlow;\n'+roadMat.fragmentShader;
 const backdrop=strip(material(woods,`
@@ -186,9 +186,13 @@ for(let i=8;i<N-80;i++){
   markers.quad(k,k+1,k+3,k+2)
  }
 }
-markers.place()
-
-detail.place();
+const signs=markers.place(),barrier=detail.place();
+// The car is resolved separately, but banks, guard rails and signs must still hide it.
+const bodyPass=new T.Scene(),depthOnly=new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide});
+for(const surface of [roadSurface,signs,barrier]){
+ const occluder=new T.Mesh(surface.geometry,depthOnly);
+ occluder.renderOrder=-10;bodyPass.add(occluder)
+}
 const trailPos=new Float32Array(2*6*3*550);
 let head=0,prev;
 const trailGeo=new T.BufferGeometry(),trailBuf=new T.BufferAttribute(trailPos,3).setUsage(T.DynamicDrawUsage);
@@ -234,27 +238,89 @@ const snowfall=(()=>{
 })();
 const buffer=new T.WebGLRenderTarget(1,1,{depthBuffer:true,samples:4});
 const glassFX=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,0,1);
-const optical=new T.ShaderMaterial({uniforms:{image:{value:buffer.texture},velocity:{value:0},focus:{value:.5}},
+// A tightly cropped, multisampled pass keeps paint and lettering at a stable
+// resolution even when the scenery needs a smaller render target.
+const bodyCamera=new T.PerspectiveCamera(),clipMatrix=new T.Matrix4(),corner=new T.Vector3();
+const bodyTarget=new T.WebGLRenderTarget(1,1,{depthBuffer:true,samples:min(4,renderer.capabilities.maxSamples)});
+const bodyRegion=new T.Vector4(),outputStep=new T.Vector2();
+const clearSky=new T.Color();
+function renderCar(){
+ const root=vehicleRoot;
+ root.updateMatrixWorld(true);
+ let x0=1,y0=1,x1=-1,y1=-1;
+ for(const x of [-1.12,1.12])for(const y of [-.12,1.88])for(const z of [-2.26,2.18]){
+   corner.set(x,y,z).applyMatrix4(root.matrixWorld).project(camera);
+   if(corner.z>1||corner.z< -1){x0=y0=-1;x1=y1=1;break}
+   x0=min(x0,corner.x);x1=max(x1,corner.x);y0=min(y0,corner.y);y1=max(y1,corner.y)
+ }
+ // Align the crop to output pixels to keep fine details stable across frames.
+ const left=max(0,Math.floor((x0+1)*outW*.5)-12),right=min(outW,Math.ceil((x1+1)*outW*.5)+12);
+ const bottom=max(0,Math.floor((y0+1)*outH*.5)-12),top=min(outH,Math.ceil((y1+1)*outH*.5)+12);
+ const w=max(1,right-left),h=max(1,top-bottom);
+ bodyRegion.set(left/outW,bottom/outH,w/outW,h/outH);
+ clipMatrix.set(outW/w,0,0,(outW-left-right)/w,0,outH/h,0,(outH-top-bottom)/h,0,0,1,0,0,0,0,1);
+ bodyCamera.copy(camera,false);
+ bodyCamera.projectionMatrix.premultiply(clipMatrix);
+ bodyCamera.projectionMatrixInverse.copy(bodyCamera.projectionMatrix).invert();
+ renderer.getClearColor(clearSky);
+ renderer.setRenderTarget(bodyTarget);renderer.setScissorTest(false);
+ renderer.setClearColor(0,0);renderer.clear();
+ renderer.render(bodyPass,bodyCamera);
+ renderer.setClearColor(clearSky,1)
+}
+const optical=new T.ShaderMaterial({depthWrite:false,depthTest:false,uniforms:{bodyTex:{value:bodyTarget.texture},region:{value:bodyRegion},stepUV:{value:outputStep},outside:{value:false},image:{value:buffer.texture},velocity:{value:0},focus:{value:.5}},
  vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
- fragmentShader:`varying vec2 v;uniform sampler2D image;uniform float velocity,focus;
+ fragmentShader:`varying vec2 v;uniform sampler2D image,bodyTex;uniform float velocity,focus;
+ uniform vec4 region;uniform vec2 stepUV;uniform bool outside;
  void main(){
   vec2 p=v-vec2(focus,.557);
   vec2 speed=p*vec2(1.,.75)*velocity*(.13+smoothstep(.11,.54,abs(p.x))+.4*smoothstep(.03,.44,abs(p.y)));
   vec3 c=vec3(0.);
  float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))-.5;
-  for(int j=0;j<11;j++)c+=texture2D(image,v+speed*(float(j)-4.+jitter*.88)*.10).rgb;
-  c/=11.;
-  
-  c=(c-.53)*1.113+.53+.021*jitter;
+  if(dot(speed,speed)<.0000007){
+   c=texture2D(image,v).rgb;
+   if(!outside){
+    // Gently restore local contrast in the clear part of the windscreen.
+    vec2 d=1./vec2(textureSize(image,0));
+    vec3 nearAvg=.25*(texture2D(image,v+d).rgb+texture2D(image,v-d).rgb+
+       texture2D(image,v+vec2(-d.x,d.y)).rgb+texture2D(image,v+vec2(d.x,-d.y)).rgb);
+    c+=clamp(.24*(c-nearAvg),-.032,.032);
+   }
+  }
+  else{
+   for(int j=0;j<9;j++)c+=texture2D(image,v+speed*(float(j)-4.+jitter*.5)*.117).rgb;
+   c/=9.;
+  }
+  if(outside){
+   vec2 uv=(v-region.xy)/region.zw;
+   if(min(uv.x,uv.y)>0. && max(uv.x,uv.y)<1.){
+    vec2 d=.25*stepUV/region.zw;
+    vec4 car=.25*(texture2D(bodyTex,uv+d)+texture2D(bodyTex,uv-d)
+                 +texture2D(bodyTex,uv+vec2(d.x,-d.y))+texture2D(bodyTex,uv+vec2(-d.x,d.y)));
+    c=car.rgb+c*(1.-car.a);
+   }
+  }
+  c=(c-.53)*1.113+.53+.006*jitter;
  c+=vec3(.072,.048,.012)*exp(-7.*length(p*vec2(1.,.8)+vec2(.085,-.067)));
   c=mix(c,vec3(dot(c,vec3(.25,.6,.15))),.15);
   gl_FragColor=vec4(c,1.);
  }`});
 glassFX.add(new T.Mesh(new T.PlaneGeometry(2,2),optical));
-let tw,th,mw,mh;
-
+let tw,th,mw,mh,outW,outH;
 function resolution(f){
- tw=Math.round(1672*f);th=Math.round((chase?941:814)*f);mw=400;mh=108;renderer.setSize(tw,th+mh,false);buffer.samples=f>=.94?4:0;buffer.setSize(tw,th)
+ outW=screen.width;outH=chase?screen.height:Math.round(screen.height*814/941);
+ // The rear-view strip stays independent of the adaptive road buffer.
+ mw=outW>=1920?800:600;mh=mw*.27;
+ const base=min(outW,chase?2048:2304);
+ tw=Math.round(max(base*f,min(base,chase?1152:1280)));th=Math.round(tw*outH/outW);
+ if(canvas3.width!==outW||canvas3.height!==outH+mh)renderer.setSize(outW,outH+mh,false);
+ outputStep.set(1/outW,1/outH);
+ if(chase){
+  const high=outW>=1920;
+  bodyTarget.setSize(high?1536:1152,high?960:768)
+ }
+ buffer.samples=tw>=.92*base?min(4,renderer.capabilities.maxSamples):0;
+ buffer.setSize(tw,th)
 }
 function renderView(ctx){
  projection.value.set(r.x,r.z,sin(r.body),-cos(r.body));
@@ -290,10 +356,13 @@ function renderView(ctx){
  }
  renderer.setRenderTarget(buffer);renderer.setScissorTest(false);
  renderer.setViewport(0,0,tw,th);renderer.setScissor(0,0,tw,th);
- pass(false);renderer.setRenderTarget(null);
- renderer.setScissorTest(true);renderer.setScissor(0,mh,tw,th);renderer.setViewport(0,mh,tw,th);
- optical.uniforms.velocity.value=review?.view===0?0:min(.029,abs(r.v)*.00111);
+ pass(false);
+ if(chase)renderCar();
+ renderer.setRenderTarget(null);
+ optical.uniforms.outside.value=chase;
+ renderer.setScissorTest(true);renderer.setScissor(0,mh,outW,outH);renderer.setViewport(0,mh,outW,outH);
+ optical.uniforms.velocity.value=review?.view===0?0:chase?min(.016,abs(r.v)*.00057):min(.015,abs(r.v)*.00052);
  optical.uniforms.focus.value=.5-.16*r.slip;
  renderer.render(glassFX,lens);if(!chase)pass(true);
- ctx.drawImage(canvas3,0,0,tw,th,0,0,1672,chase?941:814);
+ ctx.drawImage(canvas3,0,0,outW,outH,0,0,1672,chase?941:814);
 }

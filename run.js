@@ -1,9 +1,26 @@
 let r=fresh(),mode='ready',keys={},gas=()=>!!keys.ArrowUp,best=0,hidden=false;
-let notice='',until=0,last=0,acc=0,quality=1,frames=0,elapsed=0;
+let notice='',until=0,last=0,acc=0,frames=0,elapsed=0;
+const sceneQuality=[.7,.8,.9,1];
+let qualityStep=3,recovery=0,previousCamera=false;
 function resize(){
- let scale=clip(screen.clientWidth*devicePixelRatio/1672,.72,1.3);
- screen.width=1672*scale;screen.height=941*scale;c.setTransform(screen.width/1672,0,0,screen.height/941,0,0);
- resolution(min(quality,scale));last=0
+ const pixels=screen.clientWidth*min(devicePixelRatio,2);
+ const w=Math.round(clip(pixels,1280,2560));
+ screen.width=w;screen.height=Math.round(w*9/16);
+ c.setTransform(screen.width/1672,0,0,screen.height/941,0,0);
+ if(previousCamera!==chase){qualityStep=3;previousCamera=chase}
+ frames=elapsed=recovery=0;
+ resolution(sceneQuality[qualityStep]);last=0
+}
+function adaptQuality(dt){
+ if(dt<=0)return;
+ elapsed+=dt;frames++;
+ if(elapsed<2.6)return;
+ const fps=frames/elapsed,old=qualityStep;
+ recovery=fps>55?recovery+1:0;
+ if(fps<42&&qualityStep>0)qualityStep--;
+ else if(recovery>=2&&qualityStep<sceneQuality.length-1)qualityStep++;
+ if(old!==qualityStep){resolution(sceneQuality[qualityStep]);recovery=0}
+ frames=elapsed=0
 }
 const ink='#f1f3f5',gold='#ffcc65',dim='#acb4b9';
 function label(str,x,y,size,color=ink,align='left',type='500',font='Helvetica Neue,Arial,sans-serif'){
@@ -99,11 +116,12 @@ function add(text,fn,cl=''){
 function cameraLabels(){
  $('inside').setAttribute('aria-pressed',String(!chase));
  $('outside').setAttribute('aria-pressed',String(chase));
- $('toView').textContent=chase?'Cockpit':'Chase view';
- $('camBtn').setAttribute('aria-label',chase?'Switch to cockpit':'Switch to chase camera');
+ $('camBtn').setAttribute('aria-pressed',String(!chase));
+ $('camOut').setAttribute('aria-pressed',String(chase));
  $('driveBar').hidden=mode!=='run'||hidden;
 }
 function setView(outside){
+ if(chase===outside)return;
  chase=outside;cameraLabels();resize();draw();updateSound()
 }
 function action(text,shortcut,fn,style=''){
@@ -115,14 +133,14 @@ function replayButton(){
  if(hasReplay())action('Watch replay','V',startReplay,'handling')
 }
 function menu(){
- cameraLabels();panel.hidden=mode==='run'||mode==='replay';document.body.classList.toggle('manual',manual&&!demo);$('touch').hidden=$('camBtn').hidden=$('pauseBtn').hidden=mode!=='run';
+ cameraLabels();panel.hidden=mode==='run'||mode==='replay';document.body.classList.toggle('manual',manual&&!demo);$('touch').hidden=$('pauseBtn').hidden=mode!=='run';
  $('credit').hidden=mode!=='pause';if(panel.hidden){document.activeElement?.blur();return}
  actions.replaceChildren();
  const show=(a,b,d)=>{intro.innerHTML=a;$('sub').textContent=b;$('foot').textContent=d};
  const mobile=matchMedia('(pointer:coarse)').matches;
  const title='ROSSO <em>ICE PASS</em>';
  if(!unlocked){
- show(title,'Follow @andreysuperior on X, then return here to confirm.','Cockpit puts you behind the wheel. Chase follows the car from outside.');
+ show(title,'Follow @andreysuperior on X, then return here to confirm.','Choose Cockpit to sit behind the wheel or Outside to follow the car.');
  let follow=document.createElement('a');follow.target='_blank';follow.rel='noopener noreferrer';follow.className='prime';follow.href='https://x.com/andreysuperior';follow.textContent='Open X profile';actions.appendChild(follow);
  let accept=add('Confirm follow',()=>{if(!awaiting)return;unlocked=true;remember('access',1);menu()});
  accept.disabled=!awaiting;
@@ -169,7 +187,7 @@ function pause(){
  if(mode!=='run')return;
  mode='pause';spaceTap=false;pausedKeys=demo?{}:{...keys};keys={};updateSound();draw();menu()
 }
-function reset(){clean();demo=false;mode='ready';quality=1;resize();updateSound();draw();menu()}
+function reset(){clean();demo=false;mode='ready';qualityStep=3;resize();updateSound();draw();menu()}
 function press(code){
  if(review)return reviewKey(code);
  if(code==='KeyC')return setView(!chase);
@@ -235,7 +253,9 @@ for(let el of document.querySelectorAll('#touch button')){
  el.onlostpointercapture=el.onpointercancel=el.onpointerup=()=>{delete keys[key];delete pausedKeys[key];if(review)delete review.pausedKeys[key]}
 }
 $('inside').onclick=()=>setView(false);$('outside').onclick=()=>setView(true);
-$('pauseBtn').onclick=pause;$('camBtn').onclick=e=>{e.currentTarget.blur();setView(!chase)};
+$('pauseBtn').onclick=pause;
+$('camBtn').onclick=e=>{e.currentTarget.blur();setView(false)};
+$('camOut').onclick=e=>{e.currentTarget.blur();setView(true)};
 $('seek').oninput=e=>seekReplay(Number(e.target.value));
 $('speed').onclick=e=>{review.rate=review.rate===1?.5:review.rate===.5?.25:1;e.currentTarget.textContent=review.rate+'×'};
 $('leave').onclick=endReplay;$('angle').onclick=replayCamera;
@@ -248,11 +268,7 @@ function loop(now){
  let dt=last?min(.12,(now-last)/1000):0;last=now;acc+=dt;
  while(mode==="run"&&acc>=1/120){tick();acc-=1/120}
  printTracks();updateSound();draw();
- elapsed+=dt;frames++;
- if(elapsed>2.6){
- if(frames/elapsed<43&&quality>.64){quality-=.13;resolution(quality)}
- frames=elapsed=0
- }
+ adaptQuality(dt)
  }
  requestAnimationFrame(loop)
 }

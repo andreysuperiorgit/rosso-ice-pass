@@ -56,7 +56,7 @@ function replayPlay(play){
 }
 function replayCamera(){
  review.view=(review.view+1)%3;chase=review.view!==2;
- $('angle').textContent=['Trackside','Chase','Cockpit'][review.view];
+ $('angle').textContent=['Trackside','Outside','Cockpit'][review.view];
  resize();draw();updateSound()
 }
 function replayLoop(now){

@@ -54,6 +54,11 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px
 .prime kbd{background:#3328080e;border-color:#281f0b61;color:inherit}
 #driveBar{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:1.9vw}
 #driveBar button,#review button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#0a0e14df;color:#f4f6fb;border:1px solid #ffffff42;width:auto;height:44px;padding:0 13px;cursor:pointer;font:600 15px system-ui;border-radius:5px}
+#camSwitch{display:flex;align-items:center;background:#090e15ed;border-radius:5px}
+#camSwitch kbd{margin:0 9px}
+#driveBar #camSwitch button{background:transparent;padding:0 10px}
+#driveBar #camSwitch button[aria-pressed=true]{color:var(--warm);border-color:var(--warm);background:#201c16}
+#driveBar #camSwitch button:hover{background:#36393d}
 #review{position:fixed;bottom:max(13px,env(safe-area-inset-bottom));width:min(94%,900px);padding:8px;background:#0b0e13f0;border-radius:8px;flex-wrap:wrap;justify-content:center}
 #review input{flex:1;min-width:90px;accent-color:var(--warm);cursor:pointer;height:36px}
 #review output{font:600 14px monospace;min-width:53px;text-align:center}
@@ -81,6 +86,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px
  #copy{max-width:690px}
 }
 @media (max-width:650px){
+ #driveBar #camSwitch button{padding:0 6px;font-size:13px}
  #views span,#actions kbd,#driveBar kbd{display:none}
  #panel #views button{flex:1 1 43%;padding:0 6px}
  #panel #actions button,#panel #actions a{flex:1 1 42%;min-height:46px;font-size:15px;padding:0 7px}
@@ -98,10 +104,12 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px
 </style>
 <section hidden id="panel" aria-label="Game menu"><div id="copy"><h1 id="title"></h1><p id="sub"></p><div id="views" role="group" aria-label="Driving camera">
 <button id="inside" type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M3 10h6l3 2 3-2h6M12 14v7"/></svg>Cockpit</button>
-<button id="outside" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 16v-5l2-1 2-5h10l2 5 2 1v5H3ZM5 10h14M5 16v3h2v-3m10 0v3h2v-3M6 13h2m8 0h2"/></svg>Chase</button>
+<button id="outside" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 16v-5l2-1 2-5h10l2 5 2 1v5H3ZM5 10h14M5 16v3h2v-3m10 0v3h2v-3M6 13h2m8 0h2"/></svg>Outside</button>
 <span><kbd>C</kbd> Switch camera</span></div><div id="actions"></div><div id="foot"></div><div id="credit" hidden>Exhaust adapted from <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Lancia_Delta_-_engine_and_exhaust_sound_(YouTube_blG_Rw61e-g).opus">Lancia Delta HF Integrale Exhaust sound</a> by Lancia Thema Semiz (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>). Filtered, pitch tracked and layered with generated and modelled sounds.</div></div></section>
 <div id="driveBar" hidden>
-<button id="camBtn" hidden><kbd>C</kbd><span id="toView">Chase view</span></button>
+<div id="camSwitch" role="group" aria-label="Switch camera (C)">
+<kbd>C</kbd><button id="camBtn" aria-pressed="true">Cockpit</button><button id="camOut" aria-pressed="false">Outside</button>
+</div>
 <button id="pauseBtn" hidden aria-label="Pause"><kbd>Esc</kbd> Pause</button>
 </div>
 <div id="review" hidden>

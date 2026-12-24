@@ -2,7 +2,7 @@
 
 **[Play Rosso · Ice Pass](https://andreysuperiorgit.github.io/rosso-ice-pass/)**
 
-Drive a snowy mountain pass from the cockpit or switch to the chase camera with **C**. Pick Drift to link slides through the bends, or Rally to race the clock.
+Drive a snowy mountain pass from the cockpit or switch to Outside with **C**. Pick Drift to link slides through the bends, or Rally to race the clock.
 
 ## Play
 
@@ -18,7 +18,7 @@ For your first drift, get up to about 60 km/h, steer into the bend and tap **Spa
 | Space | Handbrake |
 | G | Switch between automatic and manual gears |
 | Q / E | Shift down or up |
-| C | Switch between the cockpit and chase camera |
+| C | Switch between Cockpit and Outside |
 | V | Watch the last 60 seconds of your run |
 | M | Mute or unmute |
 | Esc | Pause or resume |
@@ -27,7 +27,7 @@ For your first drift, get up to about 60 km/h, steer into the bend and tap **Spa
 
 ## Watch a run
 
-Press **V** once you have driven for a second, or choose **Watch replay** in the pause menu. Switch between Trackside, Chase and Cockpit with **C**. Use **Space** to pause, the arrow keys to skip two seconds, or drag the timeline. Click the speed button for half or quarter speed.
+Press **V** once you have driven for a second, or choose **Watch replay** in the pause menu. Switch between Trackside, Outside and Cockpit with **C**. Use **Space** to pause, the arrow keys to skip two seconds, or drag the timeline. Click the speed button for half or quarter speed.
 
 Press **Esc** to leave the replay, then **Resume** to keep driving. The replay stays in memory until you start a new run or leave the page.
 

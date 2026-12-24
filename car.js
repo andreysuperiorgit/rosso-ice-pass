@@ -1,4 +1,4 @@
-let chase=false;
+let chase=false,vehicleRoot;
 const vehicle=(()=>{
 const scene=world,V=T.Vector3;
 const group=(par=scene)=>{const a=new T.Group;par.add(a);return a}
@@ -10,7 +10,7 @@ function cyl(p,m,x,y,z,r,h,rx=0,rz=0,n=24,r2=r){let a=mesh(new T.CylinderGeometr
 function grid(rows,material,parent=scene){let pts=[],idx=[],uv=[],w=rows[0].length;rows.forEach((row,i)=>row.forEach((v,j)=>{let k=pts.length/3;pts.push(...v);uv.push(j/(w-1),i/(rows.length-1));if(i*j)idx.push(k-w-1,k-w,k,k-w-1,k,k-1)}));let g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();material.side=T.DoubleSide;return mesh(g,material,parent)}
 function rod(p,m,start,end,r){let q=new V(...start),b=new V(...end),mid=q.clone().lerp(b,.5),a=cyl(p,m,...mid.toArray(),r,q.distanceTo(b),0,0,10);a.quaternion.setFromUnitVectors(new V(0,1,0),b.sub(q).normalize());return a}
 function canvas(w,h,draw){let c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;return m}
-const origin={value:new T.Vector3()},wheels=[],car=group(); car.rotation.order="YXZ";
+const origin={value:new T.Vector3()},wheels=[],car=group(bodyPass);vehicleRoot=car; car.rotation.order="YXZ";
 function finish(tint,spec=.2,alpha=1){
  const base=new T.Color(tint).convertLinearToSRGB();
  return new T.ShaderMaterial({side:T.DoubleSide,transparent:alpha<1,depthWrite:alpha===1,uniforms:{origin,wood:{value:woods},grain:{value:ice},base:{value:base},sheen:{value:spec},opacity:{value:alpha}},vertexShader:`
@@ -55,7 +55,7 @@ const white=finish(0xfaf8ed,.47),black=finish(0x171820,.16),coal=finish(0x303237
 const b=(m,...v)=>box(car,m,...v),tube=(m,a,b,r)=>rod(car,m,a,b,r);
 function stamp(p,x,y,z,w,h,ang,yaw,fn){
  let map=canvas(840,Math.round(840*h/w),a=>{a.scale(840/w,840/w);fn(a,w,h)});
- map.anisotropy=4;map.colorSpace=T.NoColorSpace;
+ map.anisotropy=min(12,renderer.capabilities.getMaxAnisotropy());map.colorSpace=T.NoColorSpace;
  let m=new T.MeshBasicMaterial({map,transparent:true,side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  let q=mesh(new T.PlaneGeometry(w,h),m,p,x,y,z);q.rotation.set(ang,yaw,0,'YXZ');return q
 }
